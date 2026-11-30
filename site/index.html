@@ -119,8 +119,9 @@
       <p>Pick a network in the MT76 menu and enter its password. It is saved, and joined again by itself later.</p>
     </li>
   </ol>
-  <p>To update, download the new version and replace MT76 in Applications; its menu then offers
-    <strong>Update Driver…</strong>. Your saved networks stay.</p>
+  <p>MT76 keeps itself up to date: once a day it checks for a new version and asks before installing
+    it, then asks for your password once to update the driver too. <strong>Updates…</strong> in its
+    menu checks right away. Your saved networks stay.</p>
 
   <h3>From Terminal instead</h3>
 <pre><code>curl -fsSLO https://github.com/mt76-osx/mt76-osx/releases/latest/download/mt76-osx-macos-arm64.tar.gz
@@ -212,6 +213,8 @@ tail -f /var/log/mt76.log                              # follow the log</code></
     <li>The app and every program in it are signed with a Developer ID and notarized by Apple.
       Each release is built by GitHub Actions from the tagged source, with a build provenance
       attestation you can check.</li>
+    <li>Updates are accepted only if they carry this project's Ed25519 signature and the app inside
+      is signed by the same Developer ID.</li>
     <li>Before installing as root, the app copies itself to a folder only root can write to and
       checks that copy's signature, so nothing that changed the app on disk gets to run as root.</li>
     <li>Security handshakes are handled by an unmodified, current
@@ -258,7 +261,7 @@ scripts/package.sh    # the release archive, in dist/</code></pre>
   <p>mt76-osx is free software under the
     <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>.
     The Linux <code>mt76</code> code it includes keeps its BSD and ISC licenses, wpa_supplicant
-    its BSD license and OpenSSL its Apache license. The adapter firmware comes from
+    its BSD license, OpenSSL its Apache license and the Sparkle updater its MIT license. The adapter firmware comes from
     linux-firmware under MediaTek's redistribution licence. Each release includes a bundle with
     the complete source it was built from.</p>
   <p>Not affiliated with MediaTek or Apple.</p>
