@@ -119,7 +119,7 @@ sudo ./install.sh</code></pre>
       <ul>
         <li>the driver and firmware in <code>/usr/local/mt76</code></li>
         <li>the <code>mt76ctl</code> command in <code>/usr/local/bin</code></li>
-        <li>the menu bar app as <code>/Applications/MT76.app</code></li>
+        <li>the menu bar app as <code>/Applications/MT76.app</code>, started right away and at every login</li>
         <li>a system service, <code>org.mt76osx.mt76d</code>, that waits for the adapter and starts at every boot</li>
       </ul>
       <p>To update, run the installer of the new release the same way. Your saved networks stay.</p>
@@ -155,9 +155,9 @@ mt76ctl status</code></pre>
   <p>Any administrator account can use <code>mt76ctl</code> without <code>sudo</code>.</p>
 
   <h3>From the menu bar</h3>
-  <p>Open <strong>MT76</strong> in Applications. Its menu shows the connection and the networks
-    in range, and joins them. To have it start when you log in, add it in
-    <em>System Settings › General › Login Items</em>.</p>
+  <p>The installer starts <strong>MT76</strong>, a Wi-Fi icon in the menu bar, and it starts again at every
+    login. Its menu shows the connection and the networks in range, and joins them. If you quit it,
+    open MT76 in Applications to get it back.</p>
 
   <h3>The network interface</h3>
   <p>When connected, macOS sees a network interface named like <code>feth0</code>
