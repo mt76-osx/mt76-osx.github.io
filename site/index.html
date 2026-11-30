@@ -19,11 +19,12 @@
       It is a port of the Linux <code>mt76</code> driver that runs as an ordinary program:
       no kernel extension, and System Integrity Protection stays on.</p>
     <div class="actions">
-      <a class="button primary" href="https://github.com/mt76-osx/mt76-osx/releases/latest">Download <span id="version"></span></a>
+      <a class="button primary" href="https://github.com/mt76-osx/mt76-osx/releases/latest/download/mt76-osx-latest.dmg">Download <span id="version"></span></a>
       <a class="button" href="#install">Install guide</a>
       <a class="button" href="https://github.com/mt76-osx/mt76-osx">Source code</a>
     </div>
-    <p class="needs">Needs an Apple silicon Mac with macOS 14 or later. Tested on macOS 27.2.</p>
+    <p class="needs">Needs an Apple silicon Mac with macOS 14 or later. Tested on macOS 27.2.
+      Signed with a Developer ID and notarized by Apple.</p>
   </div>
 </header>
 
@@ -97,41 +98,40 @@
   <h2>Install</h2>
   <ol class="steps">
     <li>
-      <h3>Download and unpack</h3>
-      <p>In Terminal:</p>
-<pre><code>curl -fsSLO https://github.com/mt76-osx/mt76-osx/releases/latest/download/mt76-osx-macos-arm64.tar.gz
-tar -xzf mt76-osx-macos-arm64.tar.gz</code></pre>
-      <p class="note">Downloading with <code>curl</code> keeps macOS from asking about an
-        unidentified developer: the programs are not notarized by Apple.</p>
+      <h3>Download and open the disk image</h3>
+      <p><a href="https://github.com/mt76-osx/mt76-osx/releases/latest/download/mt76-osx-latest.dmg">Download mt76-osx-latest.dmg</a>,
+        open it and drag <strong>MT76</strong> onto the Applications folder.</p>
     </li>
     <li>
-      <h3>Check the download <span class="optional">optional</span></h3>
-      <p>Compare it with the checksum published with the release, or, with the
-        <a href="https://cli.github.com">GitHub CLI</a>, check that GitHub's release workflow built it:</p>
-<pre><code>curl -fsSL https://github.com/mt76-osx/mt76-osx/releases/latest/download/SHA256SUMS | shasum -a 256 -c --ignore-missing
-gh attestation verify mt76-osx-macos-arm64.tar.gz -R mt76-osx/mt76-osx</code></pre>
-    </li>
-    <li>
-      <h3>Run the installer</h3>
-<pre><code>cd mt76-osx-*/
-sudo ./install.sh</code></pre>
-      <p>It installs:</p>
+      <h3>Open MT76 and install the driver</h3>
+      <p>Open MT76 from Applications. A Wi-Fi icon appears in the menu bar. Click it, choose
+        <strong>Install Driver…</strong> and enter an administrator password.</p>
+      <p>That installs:</p>
       <ul>
         <li>the driver and firmware in <code>/usr/local/mt76</code></li>
         <li>the <code>mt76ctl</code> command in <code>/usr/local/bin</code></li>
-        <li>the menu bar app as <code>/Applications/MT76.app</code>, started right away and at every login</li>
         <li>a system service, <code>org.mt76osx.mt76d</code>, that waits for the adapter and starts at every boot</li>
+        <li>a login item that opens MT76 at every login</li>
       </ul>
-      <p>To update, run the installer of the new release the same way. Your saved networks stay.</p>
     </li>
     <li>
       <h3>Plug in the adapter and join a network</h3>
-<pre><code>mt76ctl scan
-mt76ctl connect "My Network"
-mt76ctl status</code></pre>
-      <p><code>connect</code> asks for the password and saves the network, so it rejoins by itself later.</p>
+      <p>Pick a network in the MT76 menu and enter its password. It is saved, and joined again by itself later.</p>
     </li>
   </ol>
+  <p>To update, download the new version and replace MT76 in Applications; its menu then offers
+    <strong>Update Driver…</strong>. Your saved networks stay.</p>
+
+  <h3>From Terminal instead</h3>
+<pre><code>curl -fsSLO https://github.com/mt76-osx/mt76-osx/releases/latest/download/mt76-osx-macos-arm64.tar.gz
+tar -xzf mt76-osx-macos-arm64.tar.gz
+cd mt76-osx-*/ && sudo ./install.sh</code></pre>
+  <p>This installs the same files, MT76.app included, and starts everything.</p>
+
+  <h3>Check a download <span class="optional">optional</span></h3>
+  <p>Each release lists SHA-256 checksums, and with the <a href="https://cli.github.com">GitHub CLI</a>
+    you can check that GitHub's release workflow built a file from this repository's source:</p>
+<pre><code>gh attestation verify mt76-osx-latest.dmg -R mt76-osx/mt76-osx</code></pre>
 </section>
 
 <section id="use">
@@ -155,9 +155,8 @@ mt76ctl status</code></pre>
   <p>Any administrator account can use <code>mt76ctl</code> without <code>sudo</code>.</p>
 
   <h3>From the menu bar</h3>
-  <p>The installer starts <strong>MT76</strong>, a Wi-Fi icon in the menu bar, and it starts again at every
-    login. Its menu shows the connection and the networks in range, and joins them. If you quit it,
-    open MT76 in Applications to get it back.</p>
+  <p><strong>MT76</strong> shows the connection and the networks in range, and joins them. It opens at
+    every login. If you quit it, open MT76 in Applications to get it back.</p>
 
   <h3>The network interface</h3>
   <p>When connected, macOS sees a network interface named like <code>feth0</code>
@@ -210,8 +209,11 @@ tail -f /var/log/mt76.log                              # follow the log</code></
     <li>Saved networks, with their passwords, are in <code>/usr/local/etc/mt76/wpa_supplicant.conf</code>,
       readable only by root.</li>
     <li>Any administrator account can control the daemon: join, leave and list networks.</li>
-    <li>The programs are signed ad hoc, not notarized by Apple. Each release is built by GitHub
-      Actions from the tagged source, with a build provenance attestation you can check.</li>
+    <li>The app and every program in it are signed with a Developer ID and notarized by Apple.
+      Each release is built by GitHub Actions from the tagged source, with a build provenance
+      attestation you can check.</li>
+    <li>Before installing as root, the app copies itself to a folder only root can write to and
+      checks that copy's signature, so nothing that changed the app on disk gets to run as root.</li>
     <li>Security handshakes are handled by an unmodified, current
       <a href="https://w1.fi/wpa_supplicant/">wpa_supplicant</a>.</li>
   </ul>
