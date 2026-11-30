@@ -51,12 +51,13 @@
     <li class="yes">275–363 Mbit/s down, 140–220 Mbit/s up in short speed tests</li>
     <li class="yes">Networks with optional management frame protection (PMF)</li>
     <li class="yes">An 8-minute run with no lost pings</li>
+    <li class="yes">The installer and system service, and rejoining after the adapter is unplugged and plugged back in</li>
   </ul>
   <p>Tested only against <code>hostapd</code> on a simulated radio so far: WPA3 (SAE), open networks, required PMF, rekeying, access point restarts.</p>
   <p>Not yet tested:</p>
   <ul class="checks">
     <li class="no">The adapter as the Mac's only connection</li>
-    <li class="no">Sleep and wake, and unplugging the adapter while connected</li>
+    <li class="no">Sleep and wake</li>
     <li class="no">Joining on 2.4 GHz, and runs of hours or days</li>
   </ul>
   <p>Please <a href="https://github.com/mt76-osx/mt76-osx/issues">report</a> what works for you and what does not.</p>
