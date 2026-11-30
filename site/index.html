@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mt76-osx: MT7612U USB Wi-Fi for macOS</title>
+<meta name="description" content="A free driver for MediaTek MT7612U and MT76x2U USB Wi-Fi adapters on Apple silicon Macs. No kernel extension, System Integrity Protection stays on.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 13a17 17 0 0 1 24 0M8.5 17.5a10.5 10.5 0 0 1 15 0M13 22a4 4 0 0 1 6 0' fill='none' stroke='%232563eb' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Free software · GPL-3.0</p>
+    <h1>USB Wi-Fi for macOS,<br>with the MT7612U</h1>
+    <p class="lede">mt76-osx drives MediaTek MT7612U and MT76x2U USB adapters on Apple silicon Macs.
+      It is a port of the Linux <code>mt76</code> driver that runs as an ordinary program:
+      no kernel extension, and System Integrity Protection stays on.</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/mt76-osx/mt76-osx/releases/latest">Download <span id="version"></span></a>
+      <a class="button" href="#install">Install guide</a>
+      <a class="button" href="https://github.com/mt76-osx/mt76-osx">Source code</a>
+    </div>
+    <p class="needs">Needs an Apple silicon Mac with macOS 14 or later. Tested on macOS 27.2.</p>
+  </div>
+</header>
+
+<nav class="toc wrap" aria-label="Contents">
+  <a href="#status">Status</a>
+  <a href="#adapters">Adapters</a>
+  <a href="#install">Install</a>
+  <a href="#use">Use</a>
+  <a href="#uninstall">Uninstall</a>
+  <a href="#troubleshooting">Troubleshooting</a>
+  <a href="#security">Security</a>
+  <a href="#how">How it works</a>
+  <a href="#build">Build</a>
+</nav>
+
+<main class="wrap">
+
+<section id="status">
+  <h2>Status</h2>
+  <p>Early, but it works on real hardware. These have been tested with an MT7612U adapter on real access points:</p>
+  <ul class="checks">
+    <li class="yes">Scanning on 2.4 and 5 GHz</li>
+    <li class="yes">Joining WPA2 networks on 5 GHz at 80 MHz</li>
+    <li class="yes">A real macOS network interface with DHCP, DNS and HTTPS</li>
+    <li class="yes">275–363 Mbit/s down, 140–220 Mbit/s up in short speed tests</li>
+    <li class="yes">Networks with optional management frame protection (PMF)</li>
+    <li class="yes">An 8-minute run with no lost pings</li>
+  </ul>
+  <p>Tested only against <code>hostapd</code> on a simulated radio so far: WPA3 (SAE), open networks, required PMF, rekeying, access point restarts.</p>
+  <p>Not yet tested:</p>
+  <ul class="checks">
+    <li class="no">The adapter as the Mac's only connection</li>
+    <li class="no">Sleep and wake, and unplugging the adapter while connected</li>
+    <li class="no">Joining on 2.4 GHz, and runs of hours or days</li>
+  </ul>
+  <p>Please <a href="https://github.com/mt76-osx/mt76-osx/issues">report</a> what works for you and what does not.</p>
+</section>
+
+<section id="adapters">
+  <h2>Adapters</h2>
+  <p>The driver recognizes these USB IDs, the same list as Linux. Only an MT7612U
+    (<code>0e8d:7612</code>) has been tried so far.</p>
+  <div class="table">
+  <table>
+    <thead><tr><th>Adapter</th><th>USB ID</th></tr></thead>
+    <tbody>
+      <tr><td>MT7612U: Alfa AWUS036ACM, Aukey USBAC1200 and others</td><td><code>0e8d:7612</code></td></tr>
+      <tr><td>HC-M7662BU1</td><td><code>0e8d:7632</code></td></tr>
+      <tr><td>Asus USB-AC54</td><td><code>0b05:1833</code></td></tr>
+      <tr><td>Asus USB-AC55</td><td><code>0b05:17eb</code></td></tr>
+      <tr><td>Asus USB-N53 B1</td><td><code>0b05:180b</code></td></tr>
+      <tr><td>AVM FRITZ!WLAN AC860</td><td><code>057c:8503</code></td></tr>
+      <tr><td>Edimax EW-7722UAC</td><td><code>7392:b711</code></td></tr>
+      <tr><td>ELECOM WDC-867SU3S</td><td><code>056e:400a</code></td></tr>
+      <tr><td>LiteOn WN4516R</td><td><code>0471:2126</code></td></tr>
+      <tr><td>LiteOn WN4519R</td><td><code>0471:7600</code></td></tr>
+      <tr><td>Mercury UD13</td><td><code>2c4e:0103</code></td></tr>
+      <tr><td>Netgear WNDA3100v3</td><td><code>0846:9014</code></td></tr>
+      <tr><td>Netgear A6210</td><td><code>0846:9053</code></td></tr>
+      <tr><td>TP-Link TL-WDN6200</td><td><code>2357:0137</code></td></tr>
+      <tr><td>Xbox One Wireless Adapter</td><td><code>045e:02e6</code>, <code>045e:02fe</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>To find your adapter's ID: <code>system_profiler SPUSBDataType</code>, and look for
+    <em>Vendor ID</em> and <em>Product ID</em>.</p>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <ol class="steps">
+    <li>
+      <h3>Download and unpack</h3>
+      <p>In Terminal:</p>
+<pre><code>curl -fsSLO https://github.com/mt76-osx/mt76-osx/releases/latest/download/mt76-osx-macos-arm64.tar.gz
+tar -xzf mt76-osx-macos-arm64.tar.gz</code></pre>
+      <p class="note">Downloading with <code>curl</code> keeps macOS from asking about an
+        unidentified developer: the programs are not notarized by Apple.</p>
+    </li>
+    <li>
+      <h3>Check the download <span class="optional">optional</span></h3>
+      <p>Compare it with the checksum published with the release, or, with the
+        <a href="https://cli.github.com">GitHub CLI</a>, check that GitHub's release workflow built it:</p>
+<pre><code>curl -fsSL https://github.com/mt76-osx/mt76-osx/releases/latest/download/SHA256SUMS | shasum -a 256 -c --ignore-missing
+gh attestation verify mt76-osx-macos-arm64.tar.gz -R mt76-osx/mt76-osx</code></pre>
+    </li>
+    <li>
+      <h3>Run the installer</h3>
+<pre><code>cd mt76-osx-*/
+sudo ./install.sh</code></pre>
+      <p>It installs:</p>
+      <ul>
+        <li>the driver and firmware in <code>/usr/local/mt76</code></li>
+        <li>the <code>mt76ctl</code> command in <code>/usr/local/bin</code></li>
+        <li>the menu bar app as <code>/Applications/MT76.app</code></li>
+        <li>a system service, <code>org.mt76osx.mt76d</code>, that waits for the adapter and starts at every boot</li>
+      </ul>
+      <p>To update, run the installer of the new release the same way. Your saved networks stay.</p>
+    </li>
+    <li>
+      <h3>Plug in the adapter and join a network</h3>
+<pre><code>mt76ctl scan
+mt76ctl connect "My Network"
+mt76ctl status</code></pre>
+      <p><code>connect</code> asks for the password and saves the network, so it rejoins by itself later.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="use">
+  <h2>Use</h2>
+  <h3>From Terminal</h3>
+  <div class="table">
+  <table class="commands">
+    <tbody>
+      <tr><td><code>mt76ctl status</code></td><td>connection and adapter state</td></tr>
+      <tr><td><code>mt76ctl scan</code></td><td>list the networks in range</td></tr>
+      <tr><td><code>mt76ctl connect NAME</code></td><td>join a network; asks for the password</td></tr>
+      <tr><td><code>mt76ctl connect --hidden NAME</code></td><td>a network that does not announce its name (add <code>--wpa3</code> or <code>--open</code> as needed)</td></tr>
+      <tr><td><code>mt76ctl connect --password-stdin NAME</code></td><td>read the password from standard input, for scripts</td></tr>
+      <tr><td><code>mt76ctl disconnect</code></td><td>leave the network</td></tr>
+      <tr><td><code>mt76ctl reconnect</code></td><td>rejoin a saved network</td></tr>
+      <tr><td><code>mt76ctl saved</code></td><td>list saved networks</td></tr>
+      <tr><td><code>mt76ctl forget NAME</code></td><td>remove a saved network</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Any administrator account can use <code>mt76ctl</code> without <code>sudo</code>.</p>
+
+  <h3>From the menu bar</h3>
+  <p>Open <strong>MT76</strong> in Applications. Its menu shows the connection and the networks
+    in range, and joins them. To have it start when you log in, add it in
+    <em>System Settings › General › Login Items</em>.</p>
+
+  <h3>The network interface</h3>
+  <p>When connected, macOS sees a network interface named like <code>feth0</code>
+    (<code>mt76ctl status</code> shows which) and gets an address for it from your router.
+    While other Wi-Fi or Ethernet is active, macOS usually keeps using that as the default route.
+    To check the adapter on its own:</p>
+<pre><code>curl --interface feth0 https://example.com</code></pre>
+
+  <h3>The service</h3>
+<pre><code>sudo launchctl kickstart -k system/org.mt76osx.mt76d   # restart it
+sudo launchctl bootout system/org.mt76osx.mt76d        # stop it until the next boot
+sudo launchctl bootstrap system /Library/LaunchDaemons/org.mt76osx.mt76d.plist   # start it again
+tail -f /var/log/mt76.log                              # follow the log</code></pre>
+</section>
+
+<section id="uninstall">
+  <h2>Uninstall</h2>
+<pre><code>sudo /usr/local/mt76/share/mt76/uninstall.sh</code></pre>
+  <p>This removes everything except your saved networks in <code>/usr/local/etc/mt76</code>.
+    Add <code>--purge</code> to delete those too, along with the log.</p>
+</section>
+
+<section id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <dl class="faq">
+    <dt><code>mt76ctl</code> says it cannot reach the daemon</dt>
+    <dd>The service is not running, or is still waiting for the adapter. Look at
+      <code>/var/log/mt76.log</code>, and check with
+      <code>sudo launchctl print system/org.mt76osx.mt76d | grep state</code>.</dd>
+    <dt>“the daemon keeps failing”, or timeouts while loading firmware</dt>
+    <dd>Unplug the adapter, plug it back in, and restart the service.
+      A powered USB hub or a different port can help.</dd>
+    <dt>It joins, but there is no internet</dt>
+    <dd>Check <code>mt76ctl status</code> for the interface name and address.
+      <code>ifconfig feth0</code> should show an <code>inet</code> address from your router.
+      If another connection is active, macOS may route traffic through it instead; see
+      <a href="#use">The network interface</a>.</dd>
+    <dt>More detail in the log</dt>
+    <dd>Stop the service, then run the daemon by hand with wpa_supplicant's debug output:
+      <code>sudo /usr/local/mt76/bin/mt76-up --verbose</code>. Press Ctrl-C to stop it, and
+      start the service again.</dd>
+  </dl>
+</section>
+
+<section id="security">
+  <h2>Security notes</h2>
+  <ul>
+    <li>The service runs as root, because creating a network interface needs it.
+      The installer refuses to install if <code>/usr/local</code> is writable by anyone but root.</li>
+    <li>Saved networks, with their passwords, are in <code>/usr/local/etc/mt76/wpa_supplicant.conf</code>,
+      readable only by root.</li>
+    <li>Any administrator account can control the daemon: join, leave and list networks.</li>
+    <li>The programs are signed ad hoc, not notarized by Apple. Each release is built by GitHub
+      Actions from the tagged source, with a build provenance attestation you can check.</li>
+    <li>Security handshakes are handled by an unmodified, current
+      <a href="https://w1.fi/wpa_supplicant/">wpa_supplicant</a>.</li>
+  </ul>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <p>The MT7612U is a “SoftMAC” chip: on Linux, the kernel's <code>mac80211</code>
+    layer does much of the work. macOS has no public equivalent, and USB devices can be driven
+    from user space, so mt76-osx is one program, <code>mt76wland</code>, that contains:</p>
+<pre class="diagram">  menu bar app / mt76ctl
+           │  control socket
+  ┌────────▼───────────────────────────────────────┐
+  │ mt76wland                                      │
+  │   wpa_supplicant   WPA2/WPA3 handshakes        │
+  │   802.11 layer     a small station-only one    │
+  │   mt76             Linux hardware code, as is  │
+  │   IOUSBHost        USB from user space         │
+  └──────┬───────────────────────────┬─────────────┘
+         │ USB                       │ feth interface
+      MT7612U               macOS network stack</pre>
+  <p>The hardware code is the unmodified Linux <code>mt76</code> source, compiled against a
+    small compatibility layer. Ethernet frames reach macOS through a <code>feth</code> virtual
+    interface pair, so macOS runs DHCP and routing as for any other network.</p>
+</section>
+
+<section id="build">
+  <h2>Build from source</h2>
+  <p>Needs Xcode and Homebrew's <code>openssl@3</code>.</p>
+<pre><code>git clone https://github.com/mt76-osx/mt76-osx.git
+cd mt76-osx
+make                  # the daemon, the hardware tools, mt76ctl
+make test             # unit and 802.11 tests
+make simtest          # wpa_supplicant against hostapd on a simulated radio
+scripts/package.sh    # the release archive, in dist/</code></pre>
+  <p>The <a href="https://github.com/mt76-osx/mt76-osx#readme">README</a> covers running it from
+    the source folder, the hardware test tools and the experimental DriverKit extension.</p>
+</section>
+
+<section id="license">
+  <h2>License</h2>
+  <p>mt76-osx is free software under the
+    <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>.
+    The Linux <code>mt76</code> code it includes keeps its BSD and ISC licenses, wpa_supplicant
+    its BSD license and OpenSSL its Apache license. The adapter firmware comes from
+    linux-firmware under MediaTek's redistribution licence. Each release includes a bundle with
+    the complete source it was built from.</p>
+  <p>Not affiliated with MediaTek or Apple.</p>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <a href="https://github.com/mt76-osx/mt76-osx">GitHub</a> ·
+  <a href="https://github.com/mt76-osx/mt76-osx/releases">Releases</a> ·
+  <a href="https://github.com/mt76-osx/mt76-osx/issues">Issues</a>
+</footer>
+
+<script>
+// Shows the latest version on the download button. The button works without it.
+fetch('https://api.github.com/repos/mt76-osx/mt76-osx/releases/latest')
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .then(function (r) {
+    if (r && /^v[0-9][0-9A-Za-z.\-]*$/.test(r.tag_name))
+      document.getElementById('version').textContent = r.tag_name;
+  })
+  .catch(function () {});
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Publishes site/ to https://mt76-osx.github.io on every push to main.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the HTML and links within the page
+        run: |
+          python3 - <<'EOF'
+          import html.parser, re, sys
+          ids, refs = set(), []
+          class P(html.parser.HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if 'id' in a: ids.add(a['id'])
+                  if tag == 'a' and a.get('href', '').startswith('#'): refs.append(a['href'][1:])
+          P().feed(open('site/index.html').read())
+          missing = [r for r in refs if r not in ids]
+          if missing: sys.exit('broken anchors: ' + ', '.join(missing))
+          print(f'{len(refs)} anchors ok')
+          EOF
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5
