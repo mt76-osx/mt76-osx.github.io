@@ -13,8 +13,10 @@
 
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow">Free software · GPL-3.0</p>
-    <h1>USB Wi-Fi for macOS,<br>with the MT7612U</h1>
+  <p class="eyebrow">Free software · GPL-3.0</p>
+  <h1>USB Wi-Fi for macOS,<br>with the MT7612U</h1>
+  <div class="hero-grid">
+  <div>
     <p class="lede">mt76-osx drives MediaTek MT7612U and MT76x2U USB adapters on Apple silicon Macs.
       It is a port of the Linux <code>mt76</code> driver that runs as an ordinary program:
       no kernel extension, and System Integrity Protection stays on.</p>
@@ -25,6 +27,12 @@
     </div>
     <p class="needs">Needs an Apple silicon Mac with macOS 14 or later. Tested on macOS 27.2.
       Signed with a Developer ID and notarized by Apple.</p>
+  </div>
+  <img class="shot hero-shot" src="images/panel-connected.png" width="366" height="305"
+    alt="The MT76 menu bar panel, connected to a network called Orchard on 5500 MHz at 650 Mbit/s
+    through interface feth0, listing six networks in range with their band and whether they
+    need a password, and Scan, Updates and Quit buttons.">
+  </div>
   </div>
 </header>
 
@@ -156,6 +164,12 @@ cd mt76-osx-*/ && sudo ./install.sh</code></pre>
   <p>Any administrator account can use <code>mt76ctl</code> without <code>sudo</code>.</p>
 
   <h3>From the menu bar</h3>
+  <figure class="shot-figure">
+    <img class="shot" src="images/panel-join.png" width="366" height="337"
+      alt="The MT76 panel with a password field and a Join button open under the network Studio 5G.">
+    <figcaption>Click a network to join it; one that needs a password opens a field for it.
+      Right-click a network to forget it.</figcaption>
+  </figure>
   <p><strong>MT76</strong> shows the connection and the networks in range, and joins them. It opens at
     every login. If you quit it, open MT76 in Applications to get it back.</p>
 
