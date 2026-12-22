@@ -4,8 +4,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mt76-osx: MT7612U USB Wi-Fi for macOS</title>
-<meta name="description" content="A free driver for MediaTek MT7612U and MT76x2U USB Wi-Fi adapters on Apple silicon Macs. No kernel extension, System Integrity Protection stays on.">
+<title>MT7612U driver for macOS on Apple silicon | mt76-osx</title>
+<meta name="description" content="Free driver for MediaTek MT7612U USB Wi-Fi adapters on Apple silicon Macs with macOS 14 or later. No kernel extension, System Integrity Protection stays on.">
+<link rel="canonical" href="https://mt76-osx.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mt76-osx">
+<meta property="og:title" content="MT7612U driver for macOS on Apple silicon">
+<meta property="og:description" content="Free driver for MediaTek MT7612U USB Wi-Fi adapters on Apple silicon Macs with macOS 14 or later. No kernel extension, System Integrity Protection stays on.">
+<meta property="og:url" content="https://mt76-osx.github.io/">
+<meta property="og:image" content="https://mt76-osx.github.io/images/panel-connected.png">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 13a17 17 0 0 1 24 0M8.5 17.5a10.5 10.5 0 0 1 15 0M13 22a4 4 0 0 1 6 0' fill='none' stroke='%232563eb' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
@@ -14,7 +21,7 @@
 <header class="hero">
   <div class="wrap">
   <p class="eyebrow">Free software · GPL-3.0</p>
-  <h1>USB Wi-Fi for macOS,<br>with the MT7612U</h1>
+  <h1>MT7612U USB Wi-Fi<br>driver for macOS</h1>
   <div class="hero-grid">
   <div>
     <p class="lede">mt76-osx drives MediaTek MT7612U and MT76x2U USB adapters on Apple silicon Macs.
@@ -39,6 +46,7 @@
 <nav class="toc wrap" aria-label="Contents">
   <a href="#status">Status</a>
   <a href="#adapters">Adapters</a>
+  <a href="#questions">Questions</a>
   <a href="#install">Install</a>
   <a href="#use">Use</a>
   <a href="#uninstall">Uninstall</a>
@@ -73,7 +81,7 @@
 </section>
 
 <section id="adapters">
-  <h2>Adapters</h2>
+  <h2>MT7612U and MT76x2U adapters</h2>
   <p>The driver recognizes these USB IDs, the same list as Linux. Only an MT7612U
     (<code>0e8d:7612</code>) has been tried so far.</p>
   <div class="table">
@@ -100,6 +108,28 @@
   </div>
   <p>To find your adapter's ID: <code>system_profiler SPUSBDataType</code>, and look for
     <em>Vendor ID</em> and <em>Product ID</em>.</p>
+</section>
+
+<section id="questions">
+  <h2>MT7612U on a Mac: questions</h2>
+  <dl class="faq">
+    <dt>Does macOS support the MT7612U by itself?</dt>
+    <dd>No. macOS has no built-in driver for it, so the adapter shows up as a USB device but not
+      as a network interface. mt76-osx adds the missing driver.</dd>
+    <dt>Which Macs does it work on?</dt>
+    <dd>Macs with Apple silicon (M1 or later) and macOS 14 or later. There is no Intel version.</dd>
+    <dt>Does the Alfa AWUS036ACM work on a Mac?</dt>
+    <dd>It has the USB ID this driver has been tested with, <code>0e8d:7612</code>. See
+      <a href="#status">Status</a> for what works so far.</dd>
+    <dt>Does the Netgear A6210 work on a Mac?</dt>
+    <dd>The driver recognizes it (<code>0846:9053</code>), but we have not tried one. A separate project
+      based on this driver, <a href="https://github.com/arielbaz/netgear-a6210-macos-ap">USB Wi-Fi Network Manager</a>,
+      reports it working.</dd>
+    <dt>Do I have to turn off System Integrity Protection or allow a kernel extension?</dt>
+    <dd>No. The driver is an ordinary program that talks to the adapter over USB.</dd>
+    <dt>Does it do monitor mode or act as an access point?</dt>
+    <dd>No. It joins networks as a client. WPA-Enterprise networks are not supported either.</dd>
+  </dl>
 </section>
 
 <section id="install">
