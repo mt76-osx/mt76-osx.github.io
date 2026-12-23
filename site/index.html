@@ -63,14 +63,14 @@
   <p>Early, but it works on real hardware. These have been tested with an MT7612U adapter on real access points:</p>
   <ul class="checks">
     <li class="yes">Scanning on 2.4 and 5 GHz</li>
-    <li class="yes">Joining WPA2 networks on 5 GHz at 80 MHz</li>
+    <li class="yes">Joining WPA2 and WPA3 networks on 5 GHz at 80 MHz (WPA3 on one access point so far)</li>
     <li class="yes">A real macOS network interface with DHCP, DNS and HTTPS</li>
     <li class="yes">275–363 Mbit/s down, 140–220 Mbit/s up in short speed tests</li>
     <li class="yes">Networks with optional management frame protection (PMF)</li>
     <li class="yes">An 8-minute run with no lost pings</li>
     <li class="yes">The installer and system service, and rejoining after the adapter is unplugged and plugged back in</li>
   </ul>
-  <p>Tested only against <code>hostapd</code> on a simulated radio so far: WPA3 (SAE), open networks, required PMF, rekeying, access point restarts.</p>
+  <p>Tested only against <code>hostapd</code> on a simulated radio so far: open networks, required PMF, rekeying, access point restarts.</p>
   <p>Not yet tested:</p>
   <ul class="checks">
     <li class="no">The adapter as the Mac's only connection</li>
